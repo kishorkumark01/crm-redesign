@@ -5,8 +5,8 @@ export const COURSES = [
 ]
 export const PAY_METHODS = ['UPI', 'Card', 'Bank transfer', 'Cheque', 'Cash']
 export const ORDER_STATUS = ['Confirmed', 'Processing', 'Completed', 'Cancelled']
-export const PAY_COLOR = { Paid: '#12A66A', 'Partially Paid': '#3B82F6', Pending: '#D98A06', Overdue: '#E5484D', '—': '#8A93AB' }
-export const ORDER_COLOR = { Confirmed: '#475569', Processing: '#0891B2', Completed: '#12A66A', Cancelled: '#8A93AB' }
+export const PAY_COLOR = { Paid: 'var(--ok)', 'Partially Paid': 'var(--blue)', Pending: 'var(--warn)', Overdue: 'var(--bad)', '—': 'var(--muted)' }
+export const ORDER_COLOR = { Confirmed: 'var(--tx2)', Processing: 'var(--cyan)', Completed: 'var(--ok)', Cancelled: 'var(--muted)' }
 
 // Incentive rules, as in the original. "col" = % of collected amount, "ord" = % of order value.
 export const INITIAL_INCENTIVES = [

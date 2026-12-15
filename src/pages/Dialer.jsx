@@ -1,3 +1,4 @@
+import { Phone } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useCRM } from '../context/CRMContext'
 import { tfm } from '../utils/format'
@@ -64,7 +65,7 @@ export default function Dialer({ leads, me }) {
           </p>
         </div>
         <div style={{ minWidth: 240 }}>
-          {phase === 'idle' && <button className="btn g" style={{ width: '100%' }} onClick={call} disabled={!lead?.mobile}>📞 Call {lead?.name?.split(' ')[0]}</button>}
+          {phase === 'idle' && <button className="btn g" style={{ width: '100%' }} onClick={call} disabled={!lead?.mobile}><Phone size={15}/> Call {lead?.name?.split(' ')[0]}</button>}
           {phase === 'ringing' && <><p style={{ margin: '0 0 8px', fontWeight: 600 }}>Ringing…</p><button className="btn d" style={{ width: '100%' }} onClick={discard}>Cancel</button></>}
           {phase === 'connected' && <><p style={{ margin: '0 0 8px', fontWeight: 600, color: 'var(--ok)' }}>Connected · {tfm(secs)}</p><button className="btn d" style={{ width: '100%' }} onClick={end}>End call</button></>}
           {phase === 'wrap' && <p className="sub" style={{ margin: 0 }}>Call ended after {tfm(secs)}. Record the outcome below.</p>}

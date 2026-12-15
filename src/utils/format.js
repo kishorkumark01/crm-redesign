@@ -36,7 +36,7 @@ export const tfm = (s) => Math.floor(s / 60) + ':' + p2(Math.round(s % 60))
 export const hh = (x) => [...x].reduce((a, c) => a + c.charCodeAt(0), 0)
 export const uid = (p = 'id') => p + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3)
 export const initials = (n) => n.split(/\s+/).slice(0, 2).map((w) => w[0]).join('')
-export const AC = ['#ef2026', '#0EA5A0', '#F59E0B', '#E5484D', '#3B82F6', '#12A66A']
+export const AC = ['var(--brand)', 'var(--teal)', 'var(--amber)', 'var(--bad)', 'var(--blue)', 'var(--ok)']
 
 // Quiet hours: messages are only sent between 9 AM and 8 PM. Anything due outside those hours waits until 9 AM.
 export const QUIET_START = 9

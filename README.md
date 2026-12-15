@@ -1,4 +1,4 @@
-# Let's Fly CRM – React demo
+# Let'z Fly Technologies CRM – React demo
 
 Frontend-only React + Vite conversion of the single-file `index (2).html` demo.
 All data lives in one in-memory store (React `useReducer` + Context). Refreshing the browser resets to the sample data.
@@ -22,13 +22,19 @@ npm test           # automated checks (vitest + jsdom)
 | `src/store/reducer.js` | Every write goes through here, immutably. Keeps related screens in sync |
 | `src/context/CRMContext.jsx` | Provides the shared state to all roles |
 | `src/data/navigation.js` | Role menus and role-to-user mapping |
-| `src/components/layout/AppShell.jsx` | Sidebar, header, role switcher, notification bell |
+| `src/components/layout/AppShell.jsx` | Sidebar, header, account and notifications |
 | `src/pages/` | Screens: Dashboard, Leads, Import, Schedule (follow-ups, meetings, calls, tasks, performance), Admin (team, messages, reports, settings, notifications), Auth |
 | `src/utils/` | CSV/XLSX import and export, validation, date formatting, template rendering |
-| `src/styles/global.css` | The original CSS, moved out of the HTML unchanged (logo is now `public/assets/logo.jpg`) |
-| `src/styles/glass.css` | Visual refinement layer: frosted glass cards, sidebar, header, modals and buttons, over the same red/black/white/grey theme |
-| `src/styles/print.css` | Print / save-as-PDF layout; also strips the glass blur so printed pages stay crisp |
-| `src/styles/premium.css` | Stripe/Linear-style refinement: typography, calmer card elevation, collapsible sidebar, sticky table headers, focus rings, skeleton loaders, scrollbars |
+| `src/styles/theme.css` | Shared light and dark palettes, spacing and elevation |
+| `src/components/common/Brand.jsx` | Official logo and theme switcher |
+| `public/assets/logo.jpg` | Original company artwork used by the wordmark and airplane favicon |
+| `src/styles/global.css` | Typography, cards, controls, dialogs and tables |
+| `src/styles/workspace.css` | Navigation, charts and page layouts |
+| `src/styles/auth.css` | Sign-in and registration layouts |
+| `src/styles/print.css` | Print and PDF rules |
+| `src/components/layout/Navigation.jsx` | Role-filtered groups and workspace search |
+| `src/components/common/Charts.jsx` | Data-driven activity and pipeline charts |
+| `src/test/workspace.test.jsx` | Search permissions, navigation and dashboard actions |
 | `src/test/auth.test.jsx` | Sign-up, sign-in, navigation and guard checks |
 | `src/test/roleFlow.test.jsx` | Full Business Owner → Manager → Sales Executive workflow |
 | `src/test/sales.test.jsx` | Order creation, payment cap, cancellation and incentive rules |
@@ -99,63 +105,13 @@ Status key: ✅ ported and working · 🟡 partly ported (simplified) · ⬜ not
 Remaining work is the ⬜ and 🟡 rows. They are self-contained and can each be added as a page plus reducer actions without changing the shared state model.
 
 
-## Premium SaaS design pass (latest round)
+## Interface
 
-Scope: visual refinement only. No route, permission, data, or business-logic change. Verified by running the full automated test suite (64 tests) and a production build after each change.
+Select a demo role on the sign-in screen and choose Sign in. The shortcuts fill the existing demo credentials. Theme and sidebar preferences persist locally. Workspace records retain the original in-memory lifecycle.
 
-What changed:
-- **Icons:** the hand-drawn sidebar/header icons were replaced with `lucide-react` icons (added as a dependency).
-- **Collapsible sidebar:** a pin button in the sidebar header collapses it to icons-only and remembers the choice (`localStorage`, falls back to expanded on mobile automatically).
-- **Typography and spacing:** section headers are now a small, uppercase label style (closer to Linear/Stripe); card radius, shadow and hover elevation were made more consistent across KPI tiles, tables and modals.
-- **Tables:** sticky header row, a calm row-hover tint, and more breathing room for empty states.
-- **Forms:** inputs and selects get a crisp brand-coloured focus ring instead of the browser default.
-- **Buttons, chips, tags:** consistent corner radius and weight across the app.
-- **Skeleton loader:** the Dashboard's KPI row shows a brief shimmer placeholder on first paint, then renders the real figures — no invented data, just a smoother first impression.
-- **Notification pop-up:** restyled with a small entrance animation, moved out of inline styles into CSS.
-- **Scrollbars:** slimmed down and theme-aware.
-
-Files touched this round:
-- `src/styles/premium.css` (new)
-- `src/components/layout/AppShell.jsx` (Lucide icons, collapsible sidebar, cleaned-up inline styles)
-- `src/pages/Dashboard.jsx` (skeleton loading state for the KPI row)
-- `src/main.jsx` (loads `premium.css`)
-- `package.json` (adds `lucide-react`)
-
-Everything else — routes, role permissions, the reducer, the data model, every workflow described earlier in this file — is unchanged. The existing `src/styles/glass.css` layer from the previous round still applies underneath; this round dials a few parts of it back toward a calmer, more "enterprise SaaS" feel per the latest request, rather than replacing it.
-
-
-## Second design pass: KPI icons and page header icons
-
-- **Fixed a gap from the original conversion:** the ported `Kpi` component never used the `.ki` icon-chip styling or the `--i` stagger-animation variable that the original CSS already defined for KPI tiles. Both now work: every KPI card across every page gets a relevant icon (chosen from its label — calls, leads, meetings, money, rate, overdue, and so on) and animates into place in sequence, exactly as the original CSS intended.
-- **Page header icon:** every page's `<h1>` now shows a small icon badge matching its sidebar entry, derived from the route, so no individual page file needed editing.
-- **Shared icon map:** `src/data/icons.js` is now the single source of truth for sidebar, page header and KPI icons (replaces the icon map that used to live only inside `AppShell.jsx`).
-- **Import wizard stepper:** restyled to a clearer numbered-circle style with distinct current/done states.
-
-Files touched: `src/data/icons.js` (new), `src/components/common/ui.jsx`, `src/pages/Page.jsx`, `src/components/layout/AppShell.jsx`, `src/styles/premium.css`.
-
-
-## Third design pass: search, empty states, selection
-
-- **Empty states:** every table in the app (Leads, Orders, Calls, Followups, Meetings, Bucket, Reports, and so on) now shows a quiet icon plus message when there's nothing to display, instead of plain centred text. This goes through the one shared `Table` component, so no page needed editing.
-- **Search inputs:** any filter bar input whose placeholder starts with "Search" (Leads, Pipeline, Orders) now shows a search icon, styled with CSS alone — no markup changes, so it can't drift out of sync with the component.
-- **Selected lead row:** the Leads split view now shows a clear red accent bar on the selected lead, instead of only a background tint.
-
-Files touched: `src/components/common/ui.jsx` (empty state, Kpi/Table), `src/styles/premium.css`.
-
-
-## Fourth design pass: import drop-zone, chart, page transitions
-
-- **Import drop-zone:** an upload icon in a soft circle above the "Drop your CSV or Excel file here" text, which fills in red on hover or drag-over.
-- **Sales dashboard bar chart:** each month's bar now lifts slightly and brightens on hover, with the exact figure as a tooltip.
-- **Page transitions:** every page now eases in with a small fade-and-rise on load, instead of a flat fade, respecting reduced-motion preferences as before.
-
-Files touched: `src/pages/Import.jsx`, `src/pages/Sales.jsx`, `src/styles/premium.css`.
-
-
-## Fifth design pass: sign-in and sign-up
-
-- The dark brand panel beside the forms now lists three things the product does (assign leads, reminders, live reports), each with an icon, and carries a small note that this is a demo workspace whose data stays in the browser.
-- Form heading, subtitle and primary button spacing tightened so the card reads more clearly.
-- No change to form fields, labels, validation or flows.
-
-Files touched: `src/pages/Auth.jsx`, `src/styles/premium.css`.
+- Use Ctrl+K or Cmd+K to find pages and leads available to your account.
+- Open Lead tools for bulk transfers and imports. Activities contains calls, messages or tasks depending on role.
+- Sales includes the sales dashboard, orders, sales reports, earnings and sales cycle where available. Analytics contains monitoring, reports and performance.
+- Preferences contains notifications, rules and settings where available.
+- The Home activity chart uses local calendar dates. Hover or focus a day to read exact counts. The filter covers 7, 14 or 30 days.
+- Wide tables and the pipeline board scroll independently. On smaller screens, the menu opens from the top left.

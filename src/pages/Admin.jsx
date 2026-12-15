@@ -32,7 +32,7 @@ export function Team({ flash }) {
       {view === 'tree' && boss && <div className="card">{node(boss, 0)}</div>}
       {view === 'list' && <Table head={['Name', 'Role', 'Reports to', 'Leads', 'Status', 'Change']} rows={state.users.map((u) => ({ key: u.id, cells: [
         <b>{u.name}</b>, u.role, L(u), state.leads.filter((l) => l.owner === u.name).length,
-        <Tag color={u.status === 'Active' ? '#12A66A' : '#D98A06'}>{u.status}</Tag>,
+        <Tag color={u.status === 'Active' ? 'var(--ok)' : 'var(--warn)'}>{u.status}</Tag>,
         u.role === 'Business Owner' ? '—' : <>
           <select value={u.role} onChange={(e) => dispatch({ type: 'UPDATE_USER', id: u.id, patch: { role: e.target.value } })} aria-label={`Role of ${u.name}`}><option>Manager</option><option>Sales Executive</option></select>{' '}
           <select value={u.status} onChange={(e) => dispatch({ type: 'UPDATE_USER', id: u.id, patch: { status: e.target.value } })} aria-label={`Status of ${u.name}`}><option>Active</option><option>Pending</option><option>Inactive</option></select>
@@ -59,7 +59,7 @@ function InviteModal({ onClose, dispatch, flash }) {
       <label className="fl">Full name<input value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} /></label>
       <label className="fl">Email<input value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} /></label>
       <label className="fl">Role<select value={v.role} onChange={(e) => setV({ ...v, role: e.target.value })}><option>Sales Executive</option><option>Manager</option></select></label>
-      {err && <p className="sge">{err}</p>}
+      {err && <p className="sge" role="alert">{err}</p>}
       <div className="acts"><button className="btn p" onClick={save}>Send invite</button><button className="btn" onClick={onClose}>Cancel</button></div>
     </Modal>
   )
@@ -75,7 +75,7 @@ export function Messages() {
   const list = state.messages.filter((m) => f === 'all' || m.ch === f)
   const pending = state.messages.filter((m) => m.st === 'Pending' && m.hold).length
   const paused = state.leads.filter((l) => state.mute[l.id])
-  const tag = (m) => (m.hold ? <Tag color="#D98A06">Awaiting review</Tag> : m.st === 'Delivered' ? <Tag color="#12A66A">Delivered</Tag> : m.st === 'Failed' ? <Tag color="#E5484D">Failed</Tag> : <Tag color="#3B82F6">Sending…</Tag>)
+  const tag = (m) => (m.hold ? <Tag color="var(--warn)">Awaiting review</Tag> : m.st === 'Delivered' ? <Tag color="var(--ok)">Delivered</Tag> : m.st === 'Failed' ? <Tag color="var(--bad)">Failed</Tag> : <Tag color="var(--blue)">Sending…</Tag>)
   return (
     <Page title="Messages & greetings" sub="Greeting templates, automation rules and the message log"
       actions={tab === 'tpl' ? <button className="btn p" onClick={() => setEdit({ id: null, name: '', ch: 'whatsapp', sub: '', body: '' })}>+ New template</button> : null}>
@@ -109,14 +109,14 @@ export function Messages() {
         <div key={t.id} className="card"><Tag color={CC[t.ch]}>{t.ch}</Tag><h3 style={{ marginTop: 8 }}>{t.name}</h3>{t.sub && <small className="mu">Subject: {t.sub}</small>}<div className="cl" style={{ margin: '8px 0 12px' }}>{t.body}</div>
           <div className="acts" style={{ margin: 0 }}><button className="btn s" onClick={() => setEdit(t)}>Edit</button><button className="btn s d" onClick={() => dispatch({ type: 'DELETE_TEMPLATE', id: t.id })}>Delete</button></div></div>
       ))}</div>}
-      {tab === 'rules' && <Table head={['When', 'Channel', 'Template', 'Timing', 'Active']} rows={state.rules.map((r) => { const t = state.templates.find((x) => x.id === r.tpl); return { key: r.id, cells: ['When: ' + EVN[r.ev], t ? <Tag color={CC[t.ch]}>{t.ch}</Tag> : '—', t ? t.name : 'Template deleted', r.dl, <span className={`tgl ${r.on ? 'on' : ''}`} role="switch" aria-checked={!!r.on} onClick={() => dispatch({ type: 'TOGGLE_RULE', id: r.id })} /> ] } })} />}
+      {tab === 'rules' && <Table head={['When', 'Channel', 'Template', 'Timing', 'Active']} rows={state.rules.map((r) => { const t = state.templates.find((x) => x.id === r.tpl); return { key: r.id, cells: ['When: ' + EVN[r.ev], t ? <Tag color={CC[t.ch]}>{t.ch}</Tag> : '—', t ? t.name : 'Template deleted', r.dl, <button type="button" className={`tgl ${r.on ? 'on' : ''}`} role="switch" aria-label={EVN[r.ev]} aria-checked={!!r.on} onClick={() => dispatch({ type: 'TOGGLE_RULE', id: r.id })} /> ] } })} />}
       {tab === 'chan' && <div className="grid pl">{Object.entries(state.channels).map(([k, c]) => <div key={k} className="card"><Tag color={CC[k]}>{c.s}</Tag><p className="sub">{c.conn ? 'Connected (demo)' : 'Not connected'} · {c.on ? 'Enabled' : 'Disabled'}</p>{Object.entries(c.f).map(([l, v]) => <label key={l} className="fl">{l}<input defaultValue={v} /></label>)}</div>)}</div>}
       {edit && <TemplateModal t={edit} onClose={() => setEdit(null)} dispatch={dispatch} state={state} />}
     </Page>
   )
 }
 function Toggle({ label, sub, on, onClick }) {
-  return <div className="row"><div><b>{label}</b><small>{sub}</small></div><span className={`tgl ${on ? 'on' : ''}`} role="switch" aria-checked={!!on} aria-label={label} onClick={onClick} /></div>
+  return <div className="row"><div><b>{label}</b><small>{sub}</small></div><button type="button" className={`tgl ${on ? 'on' : ''}`} role="switch" aria-checked={!!on} aria-label={label} onClick={onClick} /></div>
 }
 function TemplateModal({ t, onClose, dispatch, state }) {
   const [v, setV] = useState(t)
@@ -170,7 +170,7 @@ export function Settings({ flash }) {
         </div>
         <div className="card"><h2>Notifications</h2>
           {[['lead', 'New lead alerts'], ['follow', 'Follow-up reminders'], ['meeting', 'Meeting reminders'], ['weekly', 'Weekly report email']].map(([k, l]) => (
-            <div key={k} className="row"><div><b>{l}</b></div><span className={`tgl ${state.org.alerts[k] ? 'on' : ''}`} role="switch" aria-checked={!!state.org.alerts[k]} onClick={() => dispatch({ type: 'TOGGLE_ALERT', key: k })} /></div>
+            <div key={k} className="row"><div><b>{l}</b></div><button type="button" className={`tgl ${state.org.alerts[k] ? 'on' : ''}`} role="switch" aria-label={l} aria-checked={!!state.org.alerts[k]} onClick={() => dispatch({ type: 'TOGGLE_ALERT', key: k })} /></div>
           ))}
         </div>
       </div>
@@ -214,8 +214,8 @@ export function Alerts() {
       <div className="card nl2">
         {list.length === 0 && <p className="sub" style={{ padding: 24, margin: 0 }}>No notifications here.</p>}
         {list.map((n) => (
-          <div key={n.id} className={`nt ${n.read ? '' : 'un'}`} onClick={() => dispatch({ type: 'MARK_READ', id: n.id, read: n.read ? 0 : 1 })}>
-            <div className="nb2"><div className="nh"><b>{n.title}</b>{n.kind && <Tag color="#ef2026">{n.kind}</Tag>}</div><div className="nbd">{n.body}</div><small>{n.cat} · {nabs(n.t)}</small></div>
+          <div key={n.id} role="button" tabIndex={0} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click() } }} className={`nt ${n.read ? '' : 'un'}`} onClick={() => dispatch({ type: 'MARK_READ', id: n.id, read: n.read ? 0 : 1 })}>
+            <div className="nb2"><div className="nh"><b>{n.title}</b>{n.kind && <Tag color="var(--pri)">{n.kind}</Tag>}</div><div className="nbd">{n.body}</div><small>{n.cat} · {nabs(n.t)}</small></div>
             <small>{n.read ? 'Read' : 'Unread'}</small>
           </div>
         ))}
@@ -231,7 +231,7 @@ export function NotificationRules({ flash }) {
   const set = (key, value) => dispatch({ type: 'SET_NS', key, value: +value })
   const toggle = (key) => dispatch({ type: 'TOGGLE_NS', key })
   const row = (label, sub, control) => <div className="row"><div><b>{label}</b><small>{sub}</small></div>{control}</div>
-  const sw = (key, label) => <span className={`tgl ${ns[key] ? 'on' : ''}`} role="switch" aria-checked={!!ns[key]} aria-label={label} onClick={() => toggle(key)} />
+  const sw = (key, label) => <button type="button" className={`tgl ${ns[key] ? 'on' : ''}`} role="switch" aria-checked={!!ns[key]} aria-label={label} onClick={() => toggle(key)} />
   const sel = (key, opts, label) => <select value={ns[key]} onChange={(e) => set(key, e.target.value)} aria-label={label} disabled={!ns.on}>{opts.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
   const FUB = [[5, '5 minutes'], [15, '15 minutes'], [30, '30 minutes'], [60, '1 hour'], [1440, '1 day']]
   const GR = [[0, 'Immediately'], [15, '15 minutes'], [30, '30 minutes'], [60, '1 hour']]

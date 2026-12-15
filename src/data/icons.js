@@ -17,6 +17,7 @@ export const NAV_ICON = {
 
 // Best-effort icon for a KPI tile, chosen from its label text. Falls back to a plain bar-chart glyph.
 const RULES = [
+  [/upload/i, UploadCloud],
   [/overdue|missed|late/i, AlertTriangle],
   [/unread|notif/i, Bell],
   [/call/i, PhoneCall],

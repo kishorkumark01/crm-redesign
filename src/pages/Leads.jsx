@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { Phone, CalendarPlus, Send, NotebookPen, Workflow, UserRoundPlus } from "lucide-react"
+import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 import { useCRM } from '../context/CRMContext'
 import { CALL_OUTCOMES, SGF, SGFD, SN, STG, XU, SOURCES, CRS, XP, PTH, stageColor } from '../data/constants'
@@ -21,6 +22,14 @@ export default function Leads({ flash }) {
   const [selId, setSelId] = useState(incoming.leadId || null)
   const [modal, setModal] = useState(incoming.to ? { type: 'stage', to: incoming.to } : null) // {type, ...}
   const [checked, setChecked] = useState({})
+  useEffect(() => {
+    if (incoming.leadId) {
+      setStageF('all')
+      setQ('')
+      setSelId(incoming.leadId)
+    }
+    if (incoming.add) setModal({ type:'add' })
+  }, [location.key])
   const base = scopedLeads(state, rk, me)
   const rows = useMemo(() => base.filter((l) =>
     (stageF === 'all' || l.stage === stageF) && (!q || l.name.toLowerCase().includes(q.toLowerCase()) || l.source.toLowerCase().includes(q.toLowerCase()))), [base, q, stageF])
@@ -45,7 +54,7 @@ export default function Leads({ flash }) {
         {canAssign && selectedIds.length > 0 && (
           <>
             <b>{selectedIds.length} selected</b>
-            <select id="bulk-ex" defaultValue={executives(state)[0]}>{executives(state).map((e) => <option key={e}>{e}</option>)}</select>
+            <select aria-label="Assign selected leads to" id="bulk-ex" defaultValue={executives(state)[0]}>{executives(state).map((e) => <option key={e}>{e}</option>)}</select>
             <button className="btn p" onClick={() => bulkAssign(document.getElementById('bulk-ex').value)}>Assign selected</button>
           </>
         )}
@@ -103,13 +112,13 @@ function LeadPanel({ lead, rk, me, state, dispatch, setModal, canAssign }) {
       <p className="sub"><StageTag stage={lead.stage} /> · {lead.source} · Owner: {lead.owner === '—' ? 'Unassigned' : lead.owner} · Uploaded {fD(lead.createdAt)}</p>
       <StageStrip stage={lead.stage} />
       <div className="lacts">
-        <button className="ab" onClick={() => setModal({ type: 'stage' })}>Update stage</button>
-        <button className="ab" onClick={() => setModal({ type: 'call' })}>📞 Log call</button>
-        <button className="ab" onClick={() => setModal({ type: 'note' })}>Add note</button>
-        <button className="ab" onClick={() => setModal({ type: 'meet' })}>Schedule meeting</button>
-        <button className="ab" onClick={() => setModal({ type: 'msg' })}>Message</button>
+        <button className="ab" onClick={() => setModal({ type: 'stage' })}><Workflow size={15}/>Update stage</button>
+        <button className="ab" onClick={() => setModal({ type: 'call' })}><Phone size={15}/>Log call</button>
+        <button className="ab" onClick={() => setModal({ type: 'note' })}><NotebookPen size={15}/>Add note</button>
+        <button className="ab" onClick={() => setModal({ type: 'meet' })}><CalendarPlus size={15}/>Schedule meeting</button>
+        <button className="ab" onClick={() => setModal({ type: 'msg' })}><Send size={15}/>Message</button>
         <button className="ab" onClick={() => dispatch({ type: 'TOGGLE_MUTE', leadId: lead.id })}>{state.mute[lead.id] ? 'Resume greetings' : 'Pause greetings'}</button>
-        {canAssign && <button className="ab p" onClick={() => setModal({ type: 'assign' })}>{lead.owner === '—' ? 'Assign' : 'Reassign'}</button>}
+        {canAssign && <button className="ab p" onClick={() => setModal({ type: 'assign' })}><UserRoundPlus size={15}/>{lead.owner === '—' ? 'Assign' : 'Reassign'}</button>}
         {isExec(rk) && <button className="ab" onClick={() => setModal({ type: 'stage', to: 'Converted / Won' })}>Create order</button>}
       </div>
       <div className="grid two">
@@ -156,7 +165,7 @@ function AddLeadModal({ onClose, me, rk, dispatch, flash, state }) {
       <label className="fl">Source<select value={f.source} onChange={set('source')}>{SOURCES.map((s) => <option key={s}>{s}</option>)}</select></label>
       <label className="fl">Course<select value={f.course} onChange={set('course')}>{CRS.map((s) => <option key={s}>{s}</option>)}</select></label>
       {isOwnerOrMgr(rk) && <label className="fl">Assign to<select value={f.owner} onChange={set('owner')}><option>—</option>{executives(state).map((e) => <option key={e}>{e}</option>)}</select></label>}
-      {err && <p className="sge">{err}</p>}
+      {err && <p className="sge" role="alert">{err}</p>}
       <div className="acts"><button className="btn p" onClick={save}>Save</button><button className="btn" onClick={onClose}>Cancel</button></div>
     </Modal>
   )
@@ -212,7 +221,7 @@ function StageModal({ lead, state, dispatch, me, to: initialTo, onClose, flash }
       <label className="fl">Move to<select value={to} onChange={(e) => { setTo(e.target.value); setV({}); setErr({}) }}>
         {SN.map((s) => <option key={s} disabled={s === lead.stage}>{s}</option>)}
       </select></label>
-      {err._ && <p className="sge">{err._}</p>}
+      {err._ && <p className="sge" role="alert">{err._}</p>}
       {fields.length === 0 && <p className="sub">No additional information is required for this stage.</p>}
       {fields.map((k) => {
         const [label, type, opts] = fieldDef[k]
@@ -227,7 +236,7 @@ function StageModal({ lead, state, dispatch, me, to: initialTo, onClose, flash }
           </label>
         )
       })}
-      <div className="acts"><button className="btn p" onClick={submit}>Update stage</button><button className="btn" onClick={onClose}>Cancel</button></div>
+      <div className="acts"><button className="btn p" onClick={submit}><Workflow size={15}/>Update stage</button><button className="btn" onClick={onClose}>Cancel</button></div>
     </Modal>
   )
 }
@@ -300,8 +309,8 @@ function MeetModal({ lead, state, dispatch, me, rk, onClose, flash }) {
         <label className="fl">Duration<select value={v.dur} onChange={set('dur')}>{[15, 30, 45, 60].map((x) => <option key={x} value={x}>{x} min</option>)}</select></label>
       </div>
       <label className="fl">Agenda and notes<textarea rows={2} value={v.notes} onChange={set('notes')} /></label>
-      {err && <p className="sge">{err}</p>}
-      <div className="acts"><button className="btn p" onClick={save}>Schedule meeting</button><button className="btn" onClick={onClose}>Cancel</button></div>
+      {err && <p className="sge" role="alert">{err}</p>}
+      <div className="acts"><button className="btn p" onClick={save}><CalendarPlus size={15}/>Schedule meeting</button><button className="btn" onClick={onClose}>Cancel</button></div>
     </Modal>
   )
 }

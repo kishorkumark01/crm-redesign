@@ -8,31 +8,31 @@ export const XU = ['Initial counselling', 'Course demo', 'Fee & scholarship disc
 export const XST = ['Scheduled', 'Invitation Sent', 'Confirmed', 'Rescheduled', 'In Progress', 'Completed', 'Cancelled', 'Missed']
 export const XR = [[1440, '1 day before'], [60, '1 hour before'], [15, '15 minutes before']]
 export const XRS = ['Candidate requested', 'Executive unavailable', 'Technical issue', 'Other']
-export const XO = { Interested: '#12A66A', 'Needs follow-up': '#D98A06', 'Not interested': '#E5484D', Converted: '#ef2026', 'No decision': '#8A93AB' }
+export const XO = { Interested: 'var(--ok)', 'Needs follow-up': 'var(--warn)', 'Not interested': 'var(--bad)', Converted: 'var(--ok)', 'No decision': 'var(--muted)' }
 export const CALL_OUTCOMES = ['Connected', 'No answer', 'Busy', 'Call back later']
 export const TSTA = ['Connected', 'Not Connected', 'Busy', 'No Answer', 'Call Back Requested', 'Invalid Number']
-export const TSC = { Connected: '#12A66A', 'Not Connected': '#8A93AB', Busy: '#D98A06', 'No Answer': '#F59E0B', 'Call Back Requested': '#64748B', 'Invalid Number': '#E5484D' }
+export const TSC = { Connected: 'var(--ok)', 'Not Connected': 'var(--muted)', Busy: 'var(--warn)', 'No Answer': 'var(--amber)', 'Call Back Requested': 'var(--muted)', 'Invalid Number': 'var(--bad)' }
 
 // Notification categories: [colour, icon]
 export const NC = {
-  'Follow-up Reminder': ['#3B82F6', 'followups'],
-  'Missed Deadline': ['#E5484D', 'alerts'],
-  'Meeting Reminder': ['#ef2026', 'meetings'],
-  'Lead Assignment': ['#0EA5A0', 'leads'],
-  'Lead Status Update': ['#12A66A', 'tasks'],
-  'Manager Alert': ['#D98A06', 'performance'],
+  'Follow-up Reminder': ['var(--blue)', 'followups'],
+  'Missed Deadline': ['var(--bad)', 'alerts'],
+  'Meeting Reminder': ['var(--brand)', 'meetings'],
+  'Lead Assignment': ['var(--teal)', 'leads'],
+  'Lead Status Update': ['var(--ok)', 'tasks'],
+  'Manager Alert': ['var(--warn)', 'performance'],
 }
 
 // Stage model: [name, colour, simple status]
 export const STG = [
-  ['New Lead', '#3B82F6', 'New'], ['Assigned', '#475569', 'New'], ['Contact Attempted', '#D98A06', 'New'], ['Contacted', '#64748B', 'Contacted'],
-  ['Interested', '#0EA5A0', 'Interested'], ['Follow-up Required', '#F59E0B', 'Follow-up'], ['Meeting Scheduled', '#0891B2', 'Interested'],
-  ['Meeting Completed', '#0F766E', 'Interested'], ['Proposal / Counselling Completed', '#94A3B8', 'Interested'], ['Negotiation', '#EC4899', 'Interested'],
-  ['Converted / Won', '#12A66A', 'Converted'], ['Lost', '#E5484D', 'Lost'], ['Not Interested', '#8A93AB', 'Lost'], ['Invalid Lead', '#64748B', 'Lost'],
+  ['New Lead', 'var(--blue)', 'New'], ['Assigned', 'var(--tx2)', 'New'], ['Contact Attempted', 'var(--warn)', 'New'], ['Contacted', 'var(--muted)', 'Contacted'],
+  ['Interested', 'var(--teal)', 'Interested'], ['Follow-up Required', 'var(--amber)', 'Follow-up'], ['Meeting Scheduled', 'var(--cyan)', 'Interested'],
+  ['Meeting Completed', 'var(--teal)', 'Interested'], ['Proposal / Counselling Completed', 'var(--muted)', 'Interested'], ['Negotiation', 'var(--violet)', 'Interested'],
+  ['Converted / Won', 'var(--ok)', 'Converted'], ['Lost', 'var(--bad)', 'Lost'], ['Not Interested', 'var(--muted)', 'Lost'], ['Invalid Lead', 'var(--muted)', 'Lost'],
 ]
 export const SN = STG.map((s) => s[0])
 export const PTH = SN.slice(0, 11).filter((s) => s !== 'Contact Attempted')
-export const stageColor = (s) => STG[SN.indexOf(s)]?.[1] || '#64748B'
+export const stageColor = (s) => STG[SN.indexOf(s)]?.[1] || 'var(--muted)'
 export const SIMPLE_TO_STAGE = { Contacted: 'Contacted', Interested: 'Interested', 'Follow-up': 'Follow-up Required', Converted: 'Converted / Won', Lost: 'Lost' }
 
 // Stage form fields [label, type, options?]
@@ -71,7 +71,7 @@ export const SGF = {
 export const defaultStageRules = () => Object.fromEntries(STG.map((s) => [s[0], Object.fromEntries(SGF[s[0]])]))
 
 // Greeting channels / templates / rules
-export const CC = { email: '#3B82F6', whatsapp: '#12A66A', instagram: '#E1306C', messenger: '#0A84FF' }
+export const CC = { email: 'var(--blue)', whatsapp: 'var(--ok)', instagram: 'var(--rose)', messenger: 'var(--blue)' }
 export const FR = { email: 'Mailbox unavailable', whatsapp: 'Number not on WhatsApp', instagram: 'No Instagram handle on file', messenger: 'Messenger not linked' }
 export const EVN = { created: 'Lead created', imported: 'Lead imported', assigned: 'Lead assigned' }
 export const DL = { Immediately: 900, 'After 5 minutes': 4000, 'After 1 hour': 7000 }

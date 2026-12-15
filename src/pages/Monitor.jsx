@@ -57,7 +57,7 @@ export default function Monitor() {
             <div key={s} className="row" style={{ display: 'block' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}><b>{s}</b><span>{n}</span></div>
               <div style={{ height: 8, background: 'var(--bd)', borderRadius: 4, marginTop: 6 }}>
-                <div style={{ width: `${(n / maxSrc) * 100}%`, height: 8, borderRadius: 4, background: 'linear-gradient(90deg,#ff5a5f,#ef2026)' }} />
+                <div style={{ width: `${(n / maxSrc) * 100}%`, height: 8, borderRadius: 4, background: 'linear-gradient(90deg,var(--blue),var(--cyan))' }} />
               </div>
             </div>
           ))}
@@ -79,7 +79,7 @@ export default function Monitor() {
       <div className="card" style={{ marginTop: 16 }}><h2>Team performance</h2>
         <Table head={['Executive', 'Leads', 'Calls', 'Connected', 'Meetings done', 'Overdue follow-ups', 'Conversion']} empty="No executives yet." rows={team.map((t) => ({ key: t.ex, cells: [
           <b>{t.ex}</b>, t.leads, t.calls, t.connected, t.meetings,
-          t.overdue ? <Tag color="#E5484D">{t.overdue}</Tag> : 0, t.conv + '%',
+          t.overdue ? <Tag color="var(--bad)">{t.overdue}</Tag> : 0, t.conv + '%',
         ] }))} />
       </div>
     </Page>

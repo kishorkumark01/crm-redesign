@@ -40,11 +40,11 @@ export function SalesDashboard() {
       ]} />
       <div className="card" style={{ marginTop: 16 }}>
         <h2>Net order value, last 6 months</h2>
-        <div style={{ display: 'flex', gap: 12, alignItems: 'flex-end', height: 200, marginTop: 12 }}>
+        <div className="sales-bars">
           {months.map((m) => (
-            <div key={m.label} style={{ flex: 1, textAlign: 'center' }}>
+            <div key={m.label}>
               <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 6 }}>{m.val ? inr(m.val) : ''}</div>
-              <div className="bar-col" title={inr(m.val)} style={{ height: `${(m.val / max) * 150}px`, minHeight: 2, borderRadius: '8px 8px 3px 3px', background: 'linear-gradient(180deg,#ff5a5f99,#ef202699)' }} />
+              <div className="bar-col" title={inr(m.val)} style={{ "--amount": m.val / max }} />
               <small className="sub">{m.label}</small>
             </div>
           ))}
@@ -250,7 +250,7 @@ export function Incentives() {
           {!exec && <select value={view} onChange={(e) => setView(e.target.value)} aria-label="Executive">{executives(state).map((x) => <option key={x}>{x}</option>)}</select>}
         </div>
         <p className="sub">Reaching {cfg.t1[0]}% of target earns {inr(cfg.t1[1])}; reaching {cfg.t2[0]}% earns {inr(cfg.t2[1])}. A bonus is earned once its month has closed.</p>
-        <Table head={['Month', 'Target', 'Achieved', 'Achievement', 'Bonus', 'Status']} empty="No targets set." rows={tgt.map((m) => ({ key: m.k, cells: [monthLabel(m.k), inr(m.T), inr(m.net), Math.round(m.p) + '%', m.bonus ? inr(m.bonus) : '—', <Tag color={m.closed ? (m.bonus ? '#12A66A' : '#8A93AB') : '#3B82F6'}>{m.closed ? (m.bonus ? 'Earned' : 'Missed') : 'In progress'}</Tag>] }))} />
+        <Table head={['Month', 'Target', 'Achieved', 'Achievement', 'Bonus', 'Status']} empty="No targets set." rows={tgt.map((m) => ({ key: m.k, cells: [monthLabel(m.k), inr(m.T), inr(m.net), Math.round(m.p) + '%', m.bonus ? inr(m.bonus) : '—', <Tag color={m.closed ? (m.bonus ? 'var(--ok)' : 'var(--muted)') : 'var(--blue)'}>{m.closed ? (m.bonus ? 'Earned' : 'Missed') : 'In progress'}</Tag>] }))} />
       </div>
 
       {!exec && (
@@ -266,7 +266,7 @@ export function Incentives() {
           {state.incentives.map((r) => (
             <div key={r.id} className="row">
               <div><b>{r.name}</b><small>{r.ty === 'fixed' ? `₹${r.v} per successful order` : `${r.v}% of ${r.b === 'col' ? 'collected amount' : 'order value (paid in full)'}`}</small></div>
-              <span className={`tgl ${r.on ? 'on' : ''}`} role="switch" aria-checked={!!r.on} aria-label={r.name} onClick={() => dispatch({ type: 'TOGGLE_INCENTIVE', id: r.id })} />
+              <button type="button" className={`tgl ${r.on ? 'on' : ''}`} role="switch" aria-checked={!!r.on} aria-label={r.name} onClick={() => dispatch({ type: 'TOGGLE_INCENTIVE', id: r.id })} />
             </div>
           ))}
         </div>

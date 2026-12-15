@@ -1,9 +1,66 @@
 /* Print / save as PDF: keep only the page content, in black on white. */
 @media print {
-  * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-  #sb, header, .hbg, .ib, .btn, .chips, .mx-bar, .popup, #nvov, .np, .toast { display: none !important; }
-  body, main, #app, .pg { background: #fff !important; color: #000 !important; margin: 0 !important; padding: 0 !important; }
-  .card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
-  table { font-size: 11px; }
-  @page { margin: 14mm; }
+  * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  #sb,
+  header,
+  .hbg,
+  .ib,
+  .btn,
+  .chips,
+  .mx-bar,
+  .popup,
+  #nvov,
+  .np,
+  .toast {
+    display: none !important;
+  }
+  body,
+  main,
+  #app,
+  .pg {
+    background: #fff !important;
+    color: #000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .card {
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+    break-inside: avoid;
+  }
+  table {
+    font-size: 11px;
+  }
+  @page {
+    margin: 14mm;
+  }
+}
+@media print {
+  :root[data-theme='dark'] {
+    color-scheme: light;
+    --tx: black;
+    --tx2: #333;
+    --bd: #ccc;
+    --panel: #eee;
+    --card: white;
+    --bg: white;
+    --pri: #ab1820;
+    --tag-ink: #111;
+  }
+  .scroll,
+  .scroll:has(> table > tbody > tr:nth-child(12)),
+  .upcoming,
+  #ll {
+    max-height: none;
+    overflow: visible;
+  }
+  .tbl {
+    break-inside: auto;
+  }
+  tr {
+    break-inside: avoid;
+  }
 }

@@ -82,7 +82,7 @@ export default function Import({ flash }) {
           {step === 1 && (
             <div className="grid two">
               <div className="card">
-                <div className={`dz ${drag ? 'hv' : ''}`} onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)}
+                <div tabIndex={0} role="button" onKeyDown={e => {if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click() }}} className={`dz ${drag ? 'hv' : ''}`} onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)}
                   onDrop={(e) => { e.preventDefault(); setDrag(false); if (e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]) }}
                   onClick={() => document.getElementById('imp-file').click()}>
                   <span className="dz-ic"><UploadCloud size={28} strokeWidth={1.6} aria-hidden="true" /></span>
@@ -95,7 +95,7 @@ export default function Import({ flash }) {
                 <h2>Templates</h2>
                 <div className="acts"><button className="btn" onClick={() => downloadCSV('letsfly_lead_template.csv', TPL)}>Download CSV template</button><button className="btn" onClick={() => downloadXLSX('letsfly_lead_template.xlsx', TPL, 'Leads')}>Download Excel template</button></div>
                 <h2 style={{ marginTop: 8 }}>Columns</h2>
-                {FD.map((f) => <div key={f[0]} className="row"><div><b>{f[0]}</b><small>{f[4]}</small></div><Tag color={f[2] ? '#D98A06' : '#12A66A'}>{f[2] ? 'Required' : 'Optional'}</Tag></div>)}
+                {FD.map((f) => <div key={f[0]} className="row"><div><b>{f[0]}</b><small>{f[4]}</small></div><Tag color={f[2] ? 'var(--warn)' : 'var(--ok)'}>{f[2] ? 'Required' : 'Optional'}</Tag></div>)}
               </div>
             </div>
           )}
@@ -107,7 +107,7 @@ export default function Import({ flash }) {
               {FD.map((f) => (
                 <div key={f[0]} className="row">
                   <div><b>{f[1]}</b><small>{f[0]}</small></div>
-                  <Tag color={f[2] ? '#D98A06' : '#12A66A'}>{f[2] ? 'Required' : 'Optional'}</Tag>
+                  <Tag color={f[2] ? 'var(--warn)' : 'var(--ok)'}>{f[2] ? 'Required' : 'Optional'}</Tag>
                   <select value={map[f[0]] ?? ''} onChange={(e) => setMap({ ...map, [f[0]]: e.target.value === '' ? null : +e.target.value })} aria-label={f[1]}>
                     <option value="">{f[2] ? 'Select a column' : 'Don’t import'}</option>
                     {file.hd.map((h, i) => <option key={i} value={i}>{h}</option>)}
@@ -127,7 +127,7 @@ export default function Import({ flash }) {
                   <button className={`chip ${skip ? 'on' : ''}`} onClick={() => setSkip(true)}>Skip them</button>
                   <button className={`chip ${!skip ? 'on' : ''}`} onClick={() => setSkip(false)}>Import them anyway</button></div>
                 <div className="chips">{[['all', 'All', rows.length], ['ok', 'Ready', counts.ok], ['dup', 'Duplicates', counts.dup], ['fail', 'Failed', counts.fail]].map(([k, l, n]) => <button key={k} className={`chip ${filter === k ? 'on' : ''}`} onClick={() => setFilter(k)}>{l} ({n})</button>)}</div>
-                <Table head={['Lead', 'Row', 'Mobile', 'Email', 'Status', 'Details']} rows={rows.filter((r) => filter === 'all' || r.st === filter).slice(0, 80).map((o) => ({ cells: [o.name || '(missing name)', o.n, o.mob || '—', o.email || '—', o.st === 'ok' ? <Tag color="#12A66A">Ready</Tag> : o.st === 'dup' ? <Tag color="#D98A06">Duplicate</Tag> : <Tag color="#E5484D">Failed</Tag>, o.errs.join(', ') || o.dup || 'No issues'] }))} />
+                <Table head={['Lead', 'Row', 'Mobile', 'Email', 'Status', 'Details']} rows={rows.filter((r) => filter === 'all' || r.st === filter).slice(0, 80).map((o) => ({ cells: [o.name || '(missing name)', o.n, o.mob || '—', o.email || '—', o.st === 'ok' ? <Tag color="var(--ok)">Ready</Tag> : o.st === 'dup' ? <Tag color="var(--warn)">Duplicate</Tag> : <Tag color="var(--bad)">Failed</Tag>, o.errs.join(', ') || o.dup || 'No issues'] }))} />
               </div>
               <div className="acts"><button className="btn" onClick={() => setStep(2)}>Back</button>{counts.dup + counts.fail > 0 && <button className="btn" onClick={errReport}>Download error report</button>}<button className="btn p" disabled={toImport.length === 0} onClick={confirm}>Confirm import · {toImport.length} leads</button></div>
             </>

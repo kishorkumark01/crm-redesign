@@ -1,3 +1,4 @@
+import { Phone } from 'lucide-react'
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useCRM } from '../context/CRMContext'
@@ -15,7 +16,7 @@ const statusOf = (m, now) => {
   if (m.start <= now && now < m.start + m.dur * 6e4) return 'In Progress'
   return m.status === 'Rescheduled' ? 'Rescheduled' : m.status === 'Upcoming' ? 'Upcoming' : m.status
 }
-const Badge = ({ s }) => <span className="tag" style={{ '--c': { Upcoming: '#3B82F6', Rescheduled: '#D98A06', Completed: '#12A66A', Cancelled: '#8A93AB', Missed: '#E5484D', 'In Progress': '#0891B2' }[s] || '#64748B' }}>{s}</span>
+const Badge = ({ s }) => <span className="tag" style={{ '--c': { Upcoming: 'var(--blue)', Rescheduled: 'var(--warn)', Completed: 'var(--ok)', Cancelled: 'var(--muted)', Missed: 'var(--bad)', 'In Progress': 'var(--cyan)' }[s] || 'var(--muted)' }}>{s}</span>
 
 export function FollowUps() {
   const { state, dispatch } = useCRM()
@@ -32,7 +33,7 @@ export function FollowUps() {
       <div style={{ height: 16 }} />
       <Table head={['Lead', 'Task', 'Deadline', ...(exec ? [] : ['Executive']), 'Status', 'Actions']} rows={list.map((f) => ({ key: f.id, cells: [
         <b>{L(f.leadId)}</b>, f.task, <>{fD(f.due)} · {fT(f.due)}<br /><small className={cls(f) === 'Missed' ? 'late' : 'mu'}>{f.done ? 'Completed' : f.due < now ? 'Missed' : 'in ' + Math.max(1, Math.round((f.due - now) / 6e4)) + ' min'}</small></>,
-        ...(exec ? [] : [f.ex]), <Tag color={cls(f) === 'Missed' ? '#E5484D' : cls(f) === 'Completed' ? '#12A66A' : '#3B82F6'}>{cls(f)}</Tag>,
+        ...(exec ? [] : [f.ex]), <Tag color={cls(f) === 'Missed' ? 'var(--bad)' : cls(f) === 'Completed' ? 'var(--ok)' : 'var(--blue)'}>{cls(f)}</Tag>,
         f.done ? '—' : <><button className="btn s g" onClick={() => dispatch({ type: 'COMPLETE_FOLLOWUP', id: f.id })}>Mark completed</button>{' '}<button className="btn s" onClick={() => setResch(f)}>Reschedule</button></>,
       ] }))} />
       {resch && <ReschedFollow f={resch} onClose={() => setResch(null)} dispatch={dispatch} />}
@@ -68,7 +69,7 @@ export function Meetings() {
       {tab === 'list' ? (
         <Table head={['When', 'Meeting', ...(exec ? [] : ['Executive']), 'Candidate', 'Platform', 'Status', 'Actions']} empty="No meetings yet." rows={list.map((m) => ({ key: m.id, cells: [
           <><b>{fD(m.start)}</b><br /><small>{fT(m.start)} – {fT(m.start + m.dur * 6e4)}</small></>, <><b>{m.title}</b><br /><small className="mu">{m.purpose}</small></>,
-          ...(exec ? [] : [m.exec]), L(m.leadId), <Tag color={m.pv === 'teams' ? '#5B5FC7' : '#0F9D58'}>{XP[m.pv]}</Tag>, <Badge s={statusOf(m, now)} />,
+          ...(exec ? [] : [m.exec]), L(m.leadId), <Tag color={m.pv === 'teams' ? 'var(--violet)' : 'var(--ok)'}>{XP[m.pv]}</Tag>, <Badge s={statusOf(m, now)} />,
           <>{m.status !== 'Cancelled' && m.status !== 'Completed' && <><button className="btn s" onClick={() => setAction({ type: 'resch', m })}>Reschedule</button>{' '}<button className="btn s d" onClick={() => setAction({ type: 'cancel', m })}>Cancel</button>{' '}<button className="btn s g" onClick={() => setAction({ type: 'done', m })}>Complete</button></>}</>,
         ] }))} />
       ) : (
@@ -143,14 +144,14 @@ export function Calls() {
   const [log, setLog] = useState(null)
   return (
     <Page title={exec ? 'My call log' : 'Call activity'} sub="Every call, its status, duration and outcome"
-      actions={<><button className="btn" onClick={() => exportRows('csv', 'calls', callRows(list, L), 'Calls')}>Export CSV</button><button className="btn" onClick={() => exportRows('xlsx', 'calls', callRows(list, L), 'Calls')}>Export Excel</button><button className="btn g" onClick={() => setLog(makeFor || leads[0]?.id)}>📞 Log a call</button></>}>
+      actions={<><button className="btn" onClick={() => exportRows('csv', 'calls', callRows(list, L), 'Calls')}>Export CSV</button><button className="btn" onClick={() => exportRows('xlsx', 'calls', callRows(list, L), 'Calls')}>Export Excel</button><button className="btn g" onClick={() => setLog(makeFor || leads[0]?.id)}><Phone size={15}/> Log a call</button></>}>
       <Dialer leads={leads} me={me} />
       <KpiRow items={[{ label: 'Total calls', value: list.length }, { label: 'Connected', value: connected, tone: 'g' }, { label: 'Connect rate', value: (list.length ? Math.round(connected / list.length * 100) : 0) + '%' }, { label: 'Talk time', value: tfm(talk) }]} />
       <div className="card mx-bar" style={{ marginTop: 16 }}>
-        <select value={outF} onChange={(e) => setOutF(e.target.value)}><option value="all">All outcomes</option>{['Connected', 'No Answer', 'Busy', 'Call Back Requested', 'Not Connected', 'Invalid Number'].map((x) => <option key={x}>{x}</option>)}</select>
-        {!exec && <select value={ex} onChange={(e) => setEx(e.target.value)}><option value="all">All executives</option>{executives(state).map((x) => <option key={x}>{x}</option>)}</select>}
+        <select aria-label="Call outcome" value={outF} onChange={(e) => setOutF(e.target.value)}><option value="all">All outcomes</option>{['Connected', 'No Answer', 'Busy', 'Call Back Requested', 'Not Connected', 'Invalid Number'].map((x) => <option key={x}>{x}</option>)}</select>
+        {!exec && <select aria-label="Executive" value={ex} onChange={(e) => setEx(e.target.value)}><option value="all">All executives</option>{executives(state).map((x) => <option key={x}>{x}</option>)}</select>}
       </div>
-      <Table head={['When', 'Lead', 'Executive', 'Duration', 'Status', 'Notes']} empty="No calls match these filters." rows={list.slice(0, 60).map((c) => ({ key: c.id, cells: [<>{fD(c.t)}<br /><small className="mu">{fT(c.t)} · {nrel(c.t)}</small></>, L(c.leadId), c.by, c.secs ? tfm(c.secs) : '—', <Tag color={TSC[c.out] || '#8A93AB'}>{c.out}</Tag>, c.note || '—'] }))} />
+      <Table head={['When', 'Lead', 'Executive', 'Duration', 'Status', 'Notes']} empty="No calls match these filters." rows={list.slice(0, 60).map((c) => ({ key: c.id, cells: [<>{fD(c.t)}<br /><small className="mu">{fT(c.t)} · {nrel(c.t)}</small></>, L(c.leadId), c.by, c.secs ? tfm(c.secs) : '—', <Tag color={TSC[c.out] || 'var(--muted)'}>{c.out}</Tag>, c.note || '—'] }))} />
       {log && <LogCall leadId={log} leads={leads} onClose={() => setLog(null)} dispatch={dispatch} me={me} />}
     </Page>
   )

@@ -34,7 +34,7 @@ export default function Bucket({ flash }) {
   const allSel = rows.length > 0 && rows.every((l) => sel.has(l.id))
   const toggle = (id) => { const n = new Set(sel); n.has(id) ? n.delete(id) : n.add(id); setSel(n) }
   const kpi = (k, label, value) => (
-    <button key={k} className="card kpi" onClick={() => setF({ ...f, kpi: f.kpi === k ? 'all' : k })} style={{ textAlign: 'left', cursor: 'pointer', borderColor: f.kpi === k ? '#ef2026' : undefined }}>
+    <button key={k} className="card kpi" onClick={() => setF({ ...f, kpi: f.kpi === k ? 'all' : k })} style={{ textAlign: 'left', cursor: 'pointer', borderColor: f.kpi === k ? 'var(--pri)' : undefined }}>
       <small>{label}</small><b>{value}</b>
     </button>
   )
