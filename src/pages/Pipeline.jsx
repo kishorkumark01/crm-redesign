@@ -31,7 +31,7 @@ export default function Pipeline() {
         <input placeholder="Search name" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search pipeline" />
         <span className="sub">{leads.length} leads</span>
       </div>
-      <div className="board" tabIndex={0} style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 8 }}>
+      <div className="board" tabIndex={0} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, overflowX: 'auto', paddingBottom: 8 }}>
         {PTH.map((stage) => {
           const col = leads.filter((l) => l.stage === stage)
           const value = col.reduce((s, l) => s + (state.orders.find((o) => o.leadId === l.id && o.st !== 'Cancelled')?.amt || 0), 0)
@@ -42,7 +42,11 @@ export default function Pipeline() {
                 <b style={{ fontSize: 13 }}>{stage}</b><span className="sub">{col.length}</span>
               </div>
               {value > 0 && <small className="sub">Orders {inr(value)}</small>}
-              {col.length === 0 && <p className="sub" style={{ fontSize: 12, margin: '12px 0' }}>Drop a lead here</p>}
+              {col.length === 0 && (
+                <p className="sub" style={{ fontSize: 12, margin: 0, padding: '12px 0', textAlign: 'center', border: '1px dashed var(--edge)', borderRadius: 10 }}>
+                  Drop a lead here
+                </p>
+              )}
               {col.map((l) => (
                 <div key={l.id} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter') e.currentTarget.click()}} draggable onDragStart={(e) => e.dataTransfer.setData('text/plain', l.id)}
                   onClick={() => navigate(`/${rk}/leads`, { state: { leadId: l.id } })}
