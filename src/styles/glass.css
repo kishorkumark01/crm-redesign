@@ -1,0 +1,175 @@
+/* =========================================================================
+   Glass / card design layer — visual refinement over the original theme.
+   Loaded after global.css, so it refines without replacing the original
+   rules: same red/black/white/grey palette, same layout, same components.
+   ========================================================================= */
+
+:root{
+  --glass-tint: 255 255 255;
+  --glass-a1: .72;   /* card surface opacity   */
+  --glass-a2: .55;   /* sidebar/header opacity */
+  --glass-border: 255 255 255;
+  --glass-border-a: .5;
+  --glow-pri: 239 32 38; /* matches --pri */
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --glass-tint: 24 26 32; --glass-border: 255 255 255; --glass-border-a: .08; }
+}
+:root[data-theme="dark"]{ --glass-tint: 24 26 32; --glass-border: 255 255 255; --glass-border-a: .08; }
+
+/* Soft, blurred colour mesh behind the whole app so translucent glass has
+   something to show through. Fixed so it doesn't scroll with content. */
+body{
+  background:
+    radial-gradient(900px 480px at 92% -8%, rgb(239 32 38 / .10), transparent 60%),
+    radial-gradient(760px 520px at -6% 18%, rgb(239 32 38 / .06), transparent 55%),
+    radial-gradient(900px 600px at 50% 120%, rgb(23 25 31 / .05), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) body{
+    background:
+      radial-gradient(900px 480px at 92% -8%, rgb(239 32 38 / .16), transparent 60%),
+      radial-gradient(760px 520px at -6% 18%, rgb(239 32 38 / .10), transparent 55%),
+      radial-gradient(900px 600px at 50% 120%, rgb(0 0 0 / .4), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+}
+:root[data-theme="dark"] body{
+  background:
+    radial-gradient(900px 480px at 92% -8%, rgb(239 32 38 / .16), transparent 60%),
+    radial-gradient(760px 520px at -6% 18%, rgb(239 32 38 / .10), transparent 55%),
+    radial-gradient(900px 600px at 50% 120%, rgb(0 0 0 / .4), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* ---- Cards: frosted glass surface, soft edge light, deeper hover lift ---- */
+.card{
+  background: rgb(var(--glass-tint) / var(--glass-a1));
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgb(var(--glass-border) / var(--glass-border-a));
+  box-shadow:
+    inset 0 1px 0 rgb(var(--glass-border) / calc(var(--glass-border-a) + .25)),
+    var(--sh);
+}
+.card:hover{
+  box-shadow:
+    inset 0 1px 0 rgb(var(--glass-border) / calc(var(--glass-border-a) + .3)),
+    var(--shh);
+}
+.card.kpi{ background: rgb(var(--glass-tint) / var(--glass-a1)); }
+.card.miss{ background: color-mix(in srgb, var(--bad) 6%, rgb(var(--glass-tint) / var(--glass-a1))); }
+
+/* ---- Sidebar: dark glass with a soft red glow ---- */
+aside{
+  background:
+    radial-gradient(130% 55% at 0 0, rgb(239 32 38 / .22), transparent 60%),
+    color-mix(in srgb, var(--side) 78%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  border-right: 1px solid rgb(255 255 255 / .06);
+}
+aside a.on{
+  background: rgb(255 255 255 / .12);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 4px 14px -6px rgb(0 0 0 / .4);
+}
+
+/* ---- Header: deeper blur, subtle underline glow ---- */
+header{
+  background: color-mix(in srgb, var(--card) 62%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid rgb(var(--glass-border) / var(--glass-border-a));
+  box-shadow: 0 1px 0 rgb(var(--glow-pri) / .06);
+}
+
+/* ---- Modals: frosted sheet over a blurred scrim ---- */
+.ov{ background: rgb(8 12 30 / .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.md{
+  background: rgb(var(--glass-tint) / .86);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgb(var(--glass-border) / var(--glass-border-a));
+  box-shadow: inset 0 1px 0 rgb(var(--glass-border) / .3), var(--shh);
+}
+
+/* ---- Notification panel: glass dropdown ---- */
+.np{
+  background: rgb(var(--glass-tint) / .88);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgb(var(--glass-border) / var(--glass-border-a));
+  box-shadow: inset 0 1px 0 rgb(var(--glass-border) / .3), var(--shh);
+}
+.popup{
+  background: rgb(var(--glass-tint) / .9) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+
+/* ---- Pills: tags and chips get a touch of glass + a crisper active state ---- */
+.tag{
+  background: color-mix(in srgb, var(--c) 16%, rgb(var(--glass-tint) / .5));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18);
+}
+.chip{
+  background: rgb(var(--glass-tint) / .6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.chip.on{
+  background: linear-gradient(135deg, var(--pri), var(--pri2));
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 6px 16px -8px rgb(var(--glow-pri) / .7);
+}
+
+/* ---- Table cards: let the header row sit on a faint tint, body stays clear ---- */
+.tbl{ background: rgb(var(--glass-tint) / var(--glass-a1)); }
+th{ background: color-mix(in srgb, var(--pri) 4%, transparent); backdrop-filter: blur(6px); }
+
+/* ---- Buttons: soft glass for secondary, glossy highlight for primary ---- */
+.btn{
+  background: rgb(var(--glass-tint) / .7);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.btn.p{
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 8px 20px -8px rgb(var(--glow-pri) / .65);
+}
+.btn.p:hover{ box-shadow: inset 0 1px 0 rgb(255 255 255 / .4), 0 10px 26px -8px rgb(var(--glow-pri) / .8); }
+
+/* ---- Auth screens: glass login card over the gradient art panel ---- */
+.auc{
+  background: rgb(var(--glass-tint) / .82);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+.art{
+  background:
+    radial-gradient(70% 50% at 100% 0, rgb(201 24 32 / .55), transparent 60%),
+    radial-gradient(60% 60% at 0 100%, rgb(239 32 38 / .35), transparent 60%),
+    linear-gradient(160deg, #1c1e24, #0f1014);
+}
+
+/* ---- Lead-list rows and the pipeline board: glassy too ---- */
+#ll .li{ background: transparent; }
+#ll .li.on{ background: color-mix(in srgb, var(--pri) 9%, rgb(var(--glass-tint) / .5)); }
+.lside{ background: rgb(var(--glass-tint) / var(--glass-a1)); }
+
+/* Respect motion preferences: no extra blur transitions for anyone who asked
+   for reduced motion (blur itself stays for a legible glass surface, we just
+   drop the animated parts already defined elsewhere). */
+@media (prefers-reduced-motion: reduce){
+  .card, .card:hover{ transition: none; }
+}
+
+/* Fallback: if the browser cannot do backdrop-filter, keep the surfaces
+   legible as plain, near-opaque cards instead of washed-out glass. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  .card, .md, .np, .auc, aside, header, .tbl, .popup{ background: var(--card); }
+}
